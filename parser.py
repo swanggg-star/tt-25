@@ -9,6 +9,7 @@ import pandas as pd
 
 URLS = [
     "https://sibgeomet.ru",
+    "https://sibgeomet.ru",
     "https://sibgeomet.ru"
 ]
 DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
@@ -63,6 +64,7 @@ def parse_excel_file(file_url):
             break
 
     if group_col is None:
+        print("Группа ТТ-25 не найдена в файле:", file_url)
         return {}
 
     room_col = group_col + 1
@@ -127,6 +129,7 @@ def run():
             pass
 
     urls = find_all_excel_urls()
+    print("Найдено ссылок на файлы:", len(urls))
     if not urls:
         print("Файлы расписания не найдены")
         return
@@ -134,6 +137,7 @@ def run():
     for url in reversed(urls[:5]):
         print("Читаю файл:", url)
         days_data = parse_excel_file(url)
+        print("Найдено дней в файле:", list(days_data.keys()))
         for k, v in days_data.items():
             merged[k] = v
 
@@ -143,7 +147,9 @@ def run():
     if final_list:
         with open("schedule.json", "w", encoding="utf-8") as f:
             json.dump({"schedule": final_list}, f, ensure_ascii=False, indent=2)
-        print("Готово! Загружено дней:", len(final_list))
+        print("Готово! Сохранено актуальных дней:", len(final_list))
+    else:
+        print("Актуальных дней на сегодня и будущее не найдено.")
 
 if __name__ == "__main__":
     run()
