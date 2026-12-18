@@ -59,10 +59,7 @@ body{min-height:100vh;background:#09090b;background-image:radial-gradient(circle
   <div class="head">
     <div class="brand">
       <div class="badge">ТТ-25</div>
-      <div>
-        <h1>Расписание СГФК</h1>
-        <div class="sub" id="clock">Новосибирск (UTC+7)</div>
-      </div>
+      <div><h1>Расписание СГФК</h1><div class="sub" id="clock">Новосибирск (UTC+7)</div></div>
     </div>
     <a class="link" href="https://sibgeomet.ru" target="_blank">Сайт СГФК ↗</a>
   </div>
@@ -79,10 +76,7 @@ body{min-height:100vh;background:#09090b;background-image:radial-gradient(circle
           <div class="sub" id="hmeta">—</div>
         </div>
         <div class="hright" id="hright">
-          <div>
-            <div class="tlbl" id="tlbl">Осталось</div>
-            <div class="tval" id="tval">00:00:00</div>
-          </div>
+          <div><div class="tlbl" id="tlbl">Осталось</div><div class="tval" id="tval">00:00:00</div></div>
           <div class="cab"><span>КАБ</span><strong id="hcab">—</strong></div>
         </div>
       </div>
@@ -119,7 +113,7 @@ const reg = new Map([[1,{s:"08:00",e:"09:40"}],[2,{s:"09:50",e:"11:30"}],[3,{s:"
 const sat = new Map([[1,{s:"08:00",e:"09:00"}],[2,{s:"09:10",e:"10:10"}],[3,{s:"10:30",e:"11:30"}],[4,{s:"11:40",e:"12:40"}]]);
 const daysRu = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
 const nsk = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
-const ptime = (s, b) => { const a = s.split(":").map(Number); const d = new Date(b); d.setHours(a[0], a[1], 0, 0); return d; };
+const ptime = (s, b) => { const a = s.split(":").map(Number); const d = new Date(b); d.setHours(a.at(0), a.at(1), 0, 0); return d; };
 const pad = n => String(n).padStart(2, "0");
 const el = (t, c, txt) => { const e = document.createElement(t); if(c) e.className = c; if(txt !== undefined) e.textContent = txt; return e; };
 const isoToday = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -166,10 +160,10 @@ function buildButtons() {
 function render(idx) {
   if (idx < 0 || idx >= scheduleList.length) idx = 0;
   selectedIdx = idx;
-document.querySelectorAll(".dbtn").forEach((b, i) => b.classList.toggle("act", i === idx));
-const box = document.getElementById("list");
+  document.querySelectorAll(".dbtn").forEach((b, i) => b.classList.toggle("act", i === idx));
+  const box = document.getElementById("list");
 box.innerHTML = "";
-const item = scheduleList[idx];
+const item = scheduleList.at(idx);
 if (!item) return;
 const b = item.dow === 6 ? sat : reg;
 const now = nsk();
@@ -194,13 +188,13 @@ function tick() {
 const now = nsk();
 const d = now.getDay();
 const todayStr = isoToday(now);
-document.getElementById("clock").textContent = daysRu[d] + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " (НСК)";
+document.getElementById("clock").textContent = daysRu.at(d) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " (НСК)";
 const todayItem = scheduleList.find(item => item.date === todayStr);
 const b = d === 6 ? sat : reg;
 const arr = todayItem ? todayItem.lessons.map(x => {
 const t = b.get(x.n);
 return {...x, bs:t.s, be:t.e, st:ptime(t.s, now), en:ptime(t.e, now)};
-}) : [];
+}) : new Array();
 const nx = arr.find(x => x.en > now);
 const pill = document.getElementById("pill");
 const hr = document.getElementById("hright");
