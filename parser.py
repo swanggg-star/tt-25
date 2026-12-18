@@ -1,14 +1,20 @@
 import json
 import re
+import urllib.parse
 import urllib.request
 from bs4 import BeautifulSoup
 import pandas as pd
 
 URLS = [
-    "https://www.sibgeomet.ru/students/educational-programs/",
-    "https://www.sibgeomet.ru/students/raspisanie-sgfk/"
+    "https://sibgeomet.ru",
+    "https://sibgeomet.ru"
 ]
 TARGET_GROUP = "ТТ-25"
+
+def encode_url(url):
+    parts = urllib.parse.urlsplit(url)
+    encoded_path = urllib.parse.quote(urllib.parse.unquote(parts.path), safe="/:@!$&'()*+,;=")
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, encoded_path, parts.query, parts.fragment))
 
 def find_excel_url():
     for page_url in URLS:
@@ -20,7 +26,8 @@ def find_excel_url():
                 href = a.get("href", "")
                 text = a.get_text(" ", strip=True).lower()
                 if re.search(r"\.(xlsx?|csv)$", href, re.I) and ("raspis" in href.lower() or "распис" in text or "занят" in text):
-                    return href if href.startswith("http") else "https://www.sibgeomet.ru" + href
+                    raw_url = href if href.startswith("http") else "https://sibgeomet.ru" + href
+                    return encode_url(raw_url)
         except Exception as e:
             print("Ошибка чтения страницы:", page_url, e)
     return None
@@ -31,7 +38,11 @@ def run():
         print("Файл расписания не найден на сайте колледжа")
         return
 
-    urllib.request.urlretrieve(file_url, "temp.xlsx")
+    print("Скачиваю файл:", file_url)
+    req = urllib.request.Request(file_url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp, open("temp.xlsx", "wb") as out:
+        out.write(resp.read())
+
     df = pd.read_excel("temp.xlsx", header=None)
 
     group_col = None
@@ -95,7 +106,7 @@ def run():
     if result:
         with open("schedule.json", "w", encoding="utf-8") as f:
             json.dump({"fileUrl": file_url, "days": result}, f, ensure_ascii=False, indent=2)
-        print("Расписание успешно обновлено:", file_url)
+        print("Расписание успешно обновлено!")
 
 if __name__ == "__main__":
     run()
