@@ -7,10 +7,11 @@ import urllib.request
 from bs4 import BeautifulSoup
 import pandas as pd
 
-URLS = [
-    "https://sibgeomet.ru",
-    "https://sibgeomet.ru",
-    "https://sibgeomet.ru"
+BASE = "https://www.sibgeomet.ru"
+PATHS = [
+    "/students/educational-programs/",
+    "/students/raspisanie-sgfk/",
+    "/"
 ]
 DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
@@ -21,16 +22,16 @@ def encode_url(url):
 
 def find_all_excel_urls():
     urls = []
-    for page_url in URLS:
+    for path in PATHS:
+        page_url = BASE + path
         try:
             req = urllib.request.Request(page_url, headers={"User-Agent": "Mozilla/5.0"})
             html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
             soup = BeautifulSoup(html, "html.parser")
             for a in soup.find_all("a", href=True):
                 href = a.get("href", "")
-                text = a.get_text(" ", strip=True).lower()
-                if re.search(r"\.(xlsx?|csv)$", href, re.I) and ("raspis" in href.lower() or "распис" in text or "занят" in text):
-                    raw_url = href if href.startswith("http") else "https://sibgeomet.ru" + href
+                if re.search(r"\.(xlsx?|csv)(\?.*)?$", href, re.I):
+                    raw_url = href if href.startswith("http") else BASE + (href if href.startswith("/") else "/" + href)
                     enc = encode_url(raw_url)
                     if enc not in urls:
                         urls.append(enc)
@@ -43,7 +44,7 @@ def is_target_group(val):
     return "ТТ25" in clean or "TT25" in clean
 
 def parse_excel_file(file_url):
-    ext = ".xls" if file_url.lower().endswith(".xls") else ".xlsx"
+    ext = ".xls" if ".xls" in file_url.lower() and ".xlsx" not in file_url.lower() else ".xlsx"
     temp_file = "temp" + ext
     try:
         req = urllib.request.Request(file_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -51,7 +52,7 @@ def parse_excel_file(file_url):
             out.write(resp.read())
         df = pd.read_excel(temp_file, header=None)
     except Exception as e:
-        print("Ошибка файла:", file_url, e)
+        print("Пропускаю файл (не удалось открыть):", file_url, e)
         return {}
 
     group_col = None
@@ -64,7 +65,7 @@ def parse_excel_file(file_url):
             break
 
     if group_col is None:
-        print("Группа ТТ-25 не найдена в файле:", file_url)
+        print("В этом файле нет группы ТТ-25:", file_url)
         return {}
 
     room_col = group_col + 1
@@ -129,17 +130,19 @@ def run():
             pass
 
     urls = find_all_excel_urls()
-    print("Найдено ссылок на файлы:", len(urls))
+    print("Найдено Excel-файлов на сайте:", len(urls))
+    for u in urls:
+        print(" ->", u)
+
     if not urls:
-        print("Файлы расписания не найдены")
         return
 
-    for url in reversed(urls[:5]):
-        print("Читаю файл:", url)
+    for url in reversed(urls[:6]):
         days_data = parse_excel_file(url)
-        print("Найдено дней в файле:", list(days_data.keys()))
-        for k, v in days_data.items():
-            merged[k] = v
+        if days_data:
+            print("Извлечены дни:", list(days_data.keys()))
+            for k, v in days_data.items():
+                merged[k] = v
 
     today_iso = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).date().isoformat()
     final_list = [v for k, v in sorted(merged.items()) if k >= today_iso]
@@ -147,7 +150,7 @@ def run():
     if final_list:
         with open("schedule.json", "w", encoding="utf-8") as f:
             json.dump({"schedule": final_list}, f, ensure_ascii=False, indent=2)
-        print("Готово! Сохранено актуальных дней:", len(final_list))
+        print("УСПЕХ! Сохранено актуальных дней в schedule.json:", len(final_list))
     else:
         print("Актуальных дней на сегодня и будущее не найдено.")
 
