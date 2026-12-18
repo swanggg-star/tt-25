@@ -65,7 +65,6 @@ def parse_excel_file(file_url):
     if group_col is None:
         return {}
 
-    # Ищем колонку "Ауд." справа от названия группы ТТ-25
     room_col = group_col + 1
     for c in range(group_col + 1, min(group_col + 4, len(df.columns))):
         header_txt = " ".join(str(df.iat[r, c]) for r in range(min(15, len(df))) if pd.notna(df.iat[r, c])).lower()
@@ -78,7 +77,6 @@ def parse_excel_file(file_url):
     cur_key = None
 
     for r in range(len(df)):
-        # Проверяем левую колонку на наличие даты вида 18.12.2026
         left_cell = str(df.iat[r, 0]) if pd.notna(df.iat[r, 0]) else ""
         m = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", left_cell)
         if m:
