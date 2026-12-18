@@ -242,3 +242,6 @@ fetch("schedule.json?v=" + Date.now())
 .then(r => r.json())
 .then(json => { if (json && Array.isArray(json.schedule) && json.schedule.length > 0) initSchedule(json.schedule); })
 .catch(() => {});
+</script>
+</body>
+</html>
