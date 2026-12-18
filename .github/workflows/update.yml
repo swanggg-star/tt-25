@@ -18,7 +18,11 @@ jobs:
       - run: pip install beautifulsoup4 pandas openpyxl xlrd
       - run: python parser.py
       - run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add schedule.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update schedule" && git push)
+          if [ -f schedule.json ]; then
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add schedule.json
+            git diff --quiet && git diff --staged --quiet || (git commit -m "Update schedule" && git push)
+          else
+            echo "Файл schedule.json не создан"
+          fi
