@@ -68,10 +68,7 @@ body{min-height:100vh;background:#09090b;background-image:radial-gradient(circle
 <body>
 <div class="wrap">
   <div class="head">
-    <div class="brand">
-      <div class="badge">ТТ-25</div>
-      <div><h1>Расписание СГФК</h1><div class="sub" id="clock">Новосибирск (UTC+7)</div></div>
-    </div>
+    <div class="brand"><div class="badge">ТТ-25</div><div><h1>Расписание СГФК</h1><div class="sub" id="clock">Новосибирск (UTC+7)</div></div></div>
     <a class="link" href="https://sibgeomet.ru" target="_blank">Сайт СГФК ↗</a>
   </div>
   <div class="nav">
@@ -131,29 +128,11 @@ const isoToday = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(
 
 let notes = JSON.parse(localStorage.getItem("tt25_notes") || "{}");
 let editKey = null;
-
 let scheduleList = [
-  {date:"2026-12-18", dow:5, label:"Пт 18.12", lessons:[
-    {n:1,s:"Электротехника",r:"12",t:"Садовский С.В."},
-    {n:2,s:"Основы фин грамот",r:"общ",t:"Авдоченко И.Н."},
-    {n:3,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}
-  ]},
-  {date:"2026-12-19", dow:6, label:"Сб 19.12", lessons:[
-    {n:1,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},
-    {n:2,s:"Геология",r:"15",t:"Коржавин Л.Д."},
-    {n:3,s:"История России",r:"33",t:"Вараксин М.С."},
-    {n:4,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."}
-  ]},
-  {date:"2026-12-21", dow:1, label:"Пн 21.12", lessons:[
-    {n:1,s:"Геология",r:"15",t:"Коржавин Л.Д."},
-    {n:2,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},
-    {n:3,s:"Физическая культура",r:"зал",t:"Гуляев С.Н."}
-  ]},
-  {date:"2026-12-22", dow:2, label:"Вт 22.12", lessons:[
-{n:2,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},
-{n:3,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."},
-{n:4,s:"История России",r:"33",t:"Вараксин М.С."}
-]}
+  {date:"2026-12-18",dow:5,label:"Пт 18.12",lessons:[{n:1,s:"Электротехника",r:"12",t:"Садовский С.В."},{n:2,s:"Основы фин грамот",r:"общ",t:"Авдоченко И.Н."},{n:3,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]},
+  {date:"2026-12-19",dow:6,label:"Сб 19.12",lessons:[{n:1,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},{n:2,s:"Геология",r:"15",t:"Коржавин Л.Д."},{n:3,s:"История России",r:"33",t:"Вараксин М.С."},{n:4,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."}]},
+  {date:"2026-12-21",dow:1,label:"Пн 21.12",lessons:[{n:1,s:"Геология",r:"15",t:"Коржавин Л.Д."},{n:2,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},{n:3,s:"Физическая культура",r:"зал",t:"Гуляев С.Н."}]},
+{date:"2026-12-22",dow:2,label:"Вт 22.12",lessons:[{n:2,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},{n:3,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."},{n:4,s:"История России",r:"33",t:"Вараксин М.С."}]}
 ];
 let selectedIdx = 0;
 document.getElementById("b1").onclick = function(){ this.classList.add("act"); document.getElementById("b2").classList.remove("act"); document.getElementById("s1").classList.add("act"); document.getElementById("s2").classList.remove("act"); };
@@ -187,21 +166,15 @@ const c = el("div", isNow ? "card now" : "card");
 const top = el("div", "ctop");
 const l = el("div", "cleft");
 const inf = el("div");
-inf.append(
-el("div", "ctime", t.s + " – " + t.e + (isNow ? " • Идёт сейчас" : "")),
-el("div", "csubj", x.s),
-el("div", "sub", x.t)
-);
+inf.append(el("div", "ctime", t.s + " – " + t.e + (isNow ? " • Идёт сейчас" : "")), el("div", "csubj", x.s), el("div", "sub", x.t));
 l.append(el("div", "num", String(x.n)), inf);
 top.append(l, el("div", "ccab", "каб. " + x.r));
 c.append(top);
-if (savedNote && editKey !== key) {
-c.append(el("div", "ntext", "📝 " + savedNote));
-}
+if (savedNote && editKey !== key) c.append(el("div", "ntext", "📝 " + savedNote));
 if (editKey === key) {
 const nbox = el("div", "nbox");
 const inp = el("input", "ninp");
-inp.placeholder = "Домашка или заметка (оставь пустым, чтобы удалить)";
+inp.placeholder = "Домашка или заметка...";
 inp.value = savedNote;
 inp.onclick = e => e.stopPropagation();
 const saveFn = () => {
@@ -218,35 +191,22 @@ nbox.append(inp, btn);
 c.append(nbox);
 setTimeout(() => inp.focus(), 10);
 }
-c.onclick = () => {
-editKey = (editKey === key) ? null : key;
-render(selectedIdx);
-};
+c.onclick = () => { editKey = (editKey === key) ? null : key; render(selectedIdx); };
 box.append(c);
 });
 }
 function tick() {
-const now = nsk();
-const d = now.getDay();
-const todayStr = isoToday(now);
+const now = nsk(), d = now.getDay(), todayStr = isoToday(now);
 document.getElementById("clock").textContent = daysRu.at(d) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " (НСК)";
 const todayItem = scheduleList.find(item => item.date === todayStr);
 const b = d === 6 ? sat : reg;
-const arr = todayItem ? todayItem.lessons.map(x => {
-const t = b.get(x.n);
-return {...x, bs:t.s, be:t.e, st:ptime(t.s, now), en:ptime(t.e, now)};
-}) : new Array();
-const nx = arr.find(x => x.en > now);
-const pill = document.getElementById("pill");
-const hr = document.getElementById("hright");
-const pw = document.getElementById("pwrap");
+const arr = todayItem ? todayItem.lessons.map(x => { const t = b.get(x.n); return {...x, bs:t.s, be:t.e, st:ptime(t.s, now), en:ptime(t.e, now)}; }) : [];
+const nx = arr.find(x => x.en > now), pill = document.getElementById("pill"), hr = document.getElementById("hright"), pw = document.getElementById("pwrap");
 if (!nx) {
-pill.className = "pill";
-document.getElementById("stxt").textContent = d === 0 ? "Выходной" : "Пары закончились";
+pill.className = "pill"; document.getElementById("stxt").textContent = d === 0 ? "Выходной" : "Пары закончились";
 document.getElementById("hsubj").textContent = "На сегодня занятий больше нет 🎉";
-document.getElementById("hmeta").textContent = "Нажмите на любую пару ниже, чтобы добавить заметку";
-hr.style.display = "none";
-pw.style.display = "none";
+document.getElementById("hmeta").textContent = "Нажмите на пару ниже, чтобы добавить заметку";
+hr.style.display = "none"; pw.style.display = "none";
 } else {
 hr.style.display = "flex";
 const isNow = now >= nx.st && now <= nx.en;
@@ -265,9 +225,7 @@ document.getElementById("pfill").style.width = pct + "%";
 document.getElementById("p1").textContent = nx.bs;
 document.getElementById("pp").textContent = "Прошло " + pct + "%";
 document.getElementById("p2").textContent = nx.be;
-} else {
-pw.style.display = "none";
-}
+} else { pw.style.display = "none"; }
 }
 }
 function initSchedule(list) {
@@ -276,17 +234,11 @@ const filtered = list.filter(item => item.date >= todayStr);
 if (filtered.length > 0) scheduleList = filtered;
 const todayIdx = scheduleList.findIndex(item => item.date === todayStr);
 selectedIdx = todayIdx >= 0 ? todayIdx : 0;
-buildButtons();
-render(selectedIdx);
-tick();
+buildButtons(); render(selectedIdx); tick();
 }
 initSchedule(scheduleList);
 setInterval(() => { tick(); if(nsk().getSeconds() === 0 && !editKey) render(selectedIdx); }, 1000);
 fetch("schedule.json?v=" + Date.now())
 .then(r => r.json())
-.then(json => {
-if (json && Array.isArray(json.schedule) && json.schedule.length > 0) {
-initSchedule(json.schedule);
-}
-})
+.then(json => { if (json && Array.isArray(json.schedule) && json.schedule.length > 0) initSchedule(json.schedule); })
 .catch(() => {});
