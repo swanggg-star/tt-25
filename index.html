@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТТ-25 • СГФК</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;background:#09090b;background-image:radial-gradient(circle at 85% 10%,rgba(255,59,78,.22),transparent 42%),radial-gradient(circle at 15% 85%,rgba(130,20,45,.16),transparent 45%);color:#f4f4f6;padding:24px 16px 50px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:700px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.badge{background:linear-gradient(135deg,#ff3b4e,#c81d32);font-weight:800;font-size:19px;padding:10px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(255,59,78,.35)}
+.brand h1{font-size:20px;font-weight:700}
+.sub{font-size:13px;color:#8e8e98;margin-top:2px;font-variant-numeric:tabular-nums}
+.link{background:rgba(24,24,29,.85);border:1px solid rgba(255,255,255,.1);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;font-weight:600;text-decoration:none}
+.link:hover{border-color:#ff3b4e}
+.nav{display:flex;gap:8px;background:rgba(18,18,22,.9);padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.08);margin-bottom:20px}
+.nbtn{flex:1;background:transparent;border:none;color:#8e8e98;padding:10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.nbtn.act{background:#26262e;color:#fff}
+.hero{background:rgba(24,24,29,.85);border:1px solid rgba(255,59,78,.28);border-radius:20px;padding:22px;margin-bottom:20px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;padding:5px 11px;border-radius:8px;margin-bottom:10px;background:rgba(255,59,78,.15);color:#ff3b4e}
+.pill.live{background:rgba(50,215,75,.15);color:#32d74b}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.hsubj{font-size:22px;font-weight:800;margin-bottom:4px}
+.hright{display:flex;align-items:center;gap:14px}
+.tlbl{font-size:11px;color:#8e8e98;text-transform:uppercase;text-align:right;margin-bottom:2px}
+.tval{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.cab{background:#131317;border:1px solid rgba(255,59,78,.3);border-radius:14px;padding:10px 16px;text-align:center;min-width:76px}
+.cab span{display:block;font-size:10px;color:#8e8e98;font-weight:700;margin-bottom:2px}
+.cab strong{font-size:22px;color:#fff}
+.pwrap{margin-top:16px;display:none}
+.pbar{width:100%;height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,#32d74b,#5ee875);border-radius:99px}
+.pinfo{display:flex;justify-content:space-between;font-size:11px;color:#8e8e98;margin-top:6px}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.dbtn{background:rgba(24,24,29,.85);border:1px solid rgba(255,255,255,.08);color:#8e8e98;padding:11px 4px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.dbtn.act{background:#ff3b4e;border-color:#ff3b4e;color:#fff;box-shadow:0 4px 16px rgba(255,59,78,.35)}
+.card{background:rgba(24,24,29,.85);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.card.now{border-color:#32d74b;background:linear-gradient(90deg,rgba(50,215,75,.12),rgba(24,24,29,.88))}
+.cleft{display:flex;align-items:center;gap:14px}
+.num{width:38px;height:38px;border-radius:11px;background:rgba(255,59,78,.14);color:#ff3b4e;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card.now .num{background:rgba(50,215,75,.16);color:#32d74b}
+.ctime{font-size:12px;font-weight:700;color:#ff3b4e;margin-bottom:3px}
+.card.now .ctime{color:#32d74b}
+.csubj{font-size:17px;font-weight:700;margin-bottom:3px}
+.ccab{background:#131317;border:1px solid rgba(255,255,255,.08);padding:8px 14px;border-radius:11px;font-weight:700;font-size:14px;white-space:nowrap}
+.sec{display:none}
+.sec.act{display:block}
+.bcard{background:rgba(24,24,29,.85);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;margin-bottom:14px}
+.bcard h3{font-size:16px;color:#ff3b4e;margin-bottom:14px}
+.brow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.brow:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">
+      <div class="badge">ТТ-25</div>
+      <div>
+        <h1>Расписание СГФК</h1>
+        <div class="sub" id="clock">Новосибирск (UTC+7)</div>
+      </div>
+    </div>
+    <a class="link" href="https://sibgeomet.ru" target="_blank">Сайт СГФК ↗</a>
+  </div>
+  <div class="nav">
+    <button class="nbtn act" id="b1">📅 Расписание пар</button>
+    <button class="nbtn" id="b2">🔔 Расписание звонков</button>
+  </div>
+  <div id="s1" class="sec act">
+    <div class="hero">
+      <div class="htop">
+        <div>
+          <div class="pill" id="pill"><span class="dot"></span> <span id="stxt">Загрузка</span></div>
+          <div class="hsubj" id="hsubj">—</div>
+          <div class="sub" id="hmeta">—</div>
+        </div>
+        <div class="hright" id="hright">
+          <div>
+            <div class="tlbl" id="tlbl">Осталось</div>
+            <div class="tval" id="tval">00:00:00</div>
+          </div>
+          <div class="cab"><span>КАБ</span><strong id="hcab">—</strong></div>
+        </div>
+      </div>
+      <div class="pwrap" id="pwrap">
+        <div class="pbar"><div class="pfill" id="pfill"></div></div>
+        <div class="pinfo"><span id="p1">00:00</span><span id="pp">0%</span><span id="p2">00:00</span></div>
+      </div>
+    </div>
+    <div class="days">
+      <button class="dbtn" data-d="1">Пн</button>
+      <button class="dbtn" data-d="2">Вт</button>
+      <button class="dbtn" data-d="3">Ср</button>
+      <button class="dbtn" data-d="4">Чт</button>
+      <button class="dbtn" data-d="5">Пт</button>
+      <button class="dbtn" data-d="6">Сб</button>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div id="s2" class="sec">
+    <div class="bcard">
+      <h3>Понедельник – Пятница (основное)</h3>
+      <div class="brow"><span>1 пара</span><b>08:00 – 09:40</b></div>
+      <div class="brow"><span>2 пара</span><b>09:50 – 11:30</b></div>
+      <div class="brow"><span>Обеденный перерыв</span><b>11:30 – 12:10</b></div>
+      <div class="brow"><span>3 пара</span><b>12:10 – 13:50</b></div>
+      <div class="brow"><span>4 пара</span><b>14:00 – 15:40</b></div>
+      <div class="brow"><span>5 пара</span><b>15:50 – 17:30</b></div>
+      <div class="brow"><span>6 пара</span><b>17:40 – 19:20</b></div>
+    </div>
+    <div class="bcard">
+      <h3>Суббота (сокращённые пары)</h3>
+      <div class="brow"><span>1 пара</span><b>08:00 – 09:00</b></div>
+      <div class="brow"><span>2 пара</span><b>09:10 – 10:10</b></div>
+      <div class="brow"><span>3 пара</span><b>10:30 – 11:30</b></div>
+      <div class="brow"><span>4 пара</span><b>11:40 – 12:40</b></div>
+    </div>
+  </div>
+</div>
+<script>
+const reg = new Map([[1,{s:"08:00",e:"09:40"}],[2,{s:"09:50",e:"11:30"}],[3,{s:"12:10",e:"13:50"}],[4,{s:"14:00",e:"15:40"}],[5,{s:"15:50",e:"17:30"}],[6,{s:"17:40",e:"19:20"}]]);
+const sat = new Map([[1,{s:"08:00",e:"09:00"}],[2,{s:"09:10",e:"10:10"}],[3,{s:"10:30",e:"11:30"}],[4,{s:"11:40",e:"12:40"}]]);
+const db = new Map([
+  [1,[{n:1,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."},{n:2,s:"Основы фин грамот",r:"общ",t:"Авдоченко И.Н."},{n:3,s:"Геология",r:"15",t:"Коржавин Л.Д."},{n:4,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]],
+  [2,[{n:2,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."},{n:3,s:"Физическая культура",r:"зал",t:"Гуляев С.Н."},{n:4,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]],
+  [3,[{n:2,s:"Ин. яз",r:"общ",t:"Харламова / Машенская"},{n:3,s:"Электротехника",r:"12",t:"Садовский С.В."},{n:4,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]],
+  [4,[{n:2,s:"Геология",r:"15",t:"Коржавин Л.Д."},{n:3,s:"Основы фин грамот",r:"общ",t:"Авдоченко И.Н."},{n:4,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]],
+  [5,[{n:1,s:"Электротехника",r:"12",t:"Садовский С.В."},{n:2,s:"Основы фин грамот",r:"общ",t:"Авдоченко И.Н."},{n:3,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."}]],
+  [6,[{n:1,s:"МДК.02.01 Р. 4",r:"общ",t:"Кравченко А.А."},{n:2,s:"Геология",r:"15",t:"Коржавин Л.Д."},{n:3,s:"История России",r:"33",t:"Вараксин М.С."},{n:4,s:"МДК.01.01 Р. 1",r:"1",t:"Прыгов А.А."}]]
+]);
+const days = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const nsk = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
+const ptime = (s, b) => { const a = s.split(":").map(Number); const d = new Date(b); d.setHours(a.at(0), a.at(1), 0, 0); return d; };
+const pad = n => String(n).padStart(2, "0");
+const el = (t, c, txt) => { const e = document.createElement(t); if(c) e.className = c; if(txt !== undefined) e.textContent = txt; return e; };
+
+let curDay = nsk().getDay() || 1;
+document.getElementById("b1").onclick = function(){ this.classList.add("act"); document.getElementById("b2").classList.remove("act"); document.getElementById("s1").classList.add("act"); document.getElementById("s2").classList.remove("act"); };
+document.getElementById("b2").onclick = function(){ this.classList.add("act"); document.getElementById("b1").classList.remove("act"); document.getElementById("s2").classList.add("act"); document.getElementById("s1").classList.remove("act"); };
+
+function render(d){
+  curDay = d;
+  document.querySelectorAll(".dbtn").forEach(b => b.classList.toggle("act", Number(b.dataset.d) === d));
+  const box = document.getElementById("list");
+  box.innerHTML = "";
+const b = d === 6 ? sat : reg, now = nsk();
+(db.get(d) || []).forEach(x => {
+const t = b.get(x.n), isNow = now.getDay() === d && now >= ptime(t.s, now) && now <= ptime(t.e, now);
+const c = el("div", isNow ? "card now" : "card"), l = el("div", "cleft"), inf = el("div");
+inf.append(el("div", "ctime", t.s + " – " + t.e + (isNow ? " • Идёт сейчас" : "")), el("div", "csubj", x.s), el("div", "sub", x.t));
+l.append(el("div", "num", String(x.n)), inf);
+c.append(l, el("div", "ccab", "каб. " + x.r));
+box.append(c);
+});
+}
+function tick(){
+const now = nsk(), d = now.getDay(), b = d === 6 ? sat : reg;
+document.getElementById("clock").textContent = days.at(d) + " • " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " (НСК)";
+const arr = (db.get(d) || []).map(x => { const t = b.get(x.n); return {...x, bs:t.s, be:t.e, st:ptime(t.s,now), en:ptime(t.e,now)}; });
+const nx = arr.find(x => x.en > now), pill = document.getElementById("pill"), hr = document.getElementById("hright"), pw = document.getElementById("pwrap");
+if(!nx){
+pill.className = "pill"; document.getElementById("stxt").textContent = d === 0 ? "Выходной" : "Пары закончились";
+document.getElementById("hsubj").textContent = "На сегодня занятий больше нет 🎉";
+document.getElementById("hmeta").textContent = "Выберите любой день недели ниже";
+hr.style.display = "none"; pw.style.display = "none";
+} else {
+hr.style.display = "flex";
+const isNow = now >= nx.st && now <= nx.en;
+pill.className = isNow ? "pill live" : "pill";
+document.getElementById("stxt").textContent = isNow ? ("Идёт " + nx.n + " пара") : ("Следующая (" + nx.n + " пара)");
+document.getElementById("hsubj").textContent = nx.s;
+document.getElementById("hmeta").textContent = nx.bs + " – " + nx.be + " • " + nx.t;
+document.getElementById("tlbl").textContent = isNow ? "До конца" : "До начала";
+document.getElementById("hcab").textContent = nx.r;
+const sec = Math.max(0, Math.floor(((isNow ? nx.en : nx.st) - now) / 1000));
+document.getElementById("tval").textContent = pad(Math.floor(sec/3600)) + ":" + pad(Math.floor((sec%3600)/60)) + ":" + pad(sec%60);
+if(isNow){
+pw.style.display = "block";
+const pct = Math.min(100, Math.max(0, Math.round(((now - nx.st) / (nx.en - nx.st)) * 100)));
+document.getElementById("pfill").style.width = pct + "%";
+document.getElementById("p1").textContent = nx.bs;
+document.getElementById("pp").textContent = "Прошло " + pct + "%";
+document.getElementById("p2").textContent = nx.be;
+} else { pw.style.display = "none"; }
+}
+}
+document.querySelectorAll(".dbtn").forEach(b => b.onclick = () => render(Number(b.dataset.d)));
+render(curDay); tick(); setInterval(() => { tick(); if(nsk().getSeconds() === 0) render(curDay); }, 1000);
+fetch("schedule.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(json => {
+    if (json && json.days) {
+      Object.entries(json.days).forEach(entry => {
+        db.set(Number(entry.at(0)), entry.at(1));
+      });
+      render(curDay);
+      tick();
+    }
+  })
+  .catch(() => {});
+  
