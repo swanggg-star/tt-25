@@ -1,4 +1,6 @@
+import datetime
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -9,14 +11,15 @@ URLS = [
     "https://sibgeomet.ru",
     "https://sibgeomet.ru"
 ]
-TARGET_GROUP = "ТТ-25"
+DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
 def encode_url(url):
     parts = urllib.parse.urlsplit(url)
     encoded_path = urllib.parse.quote(urllib.parse.unquote(parts.path), safe="/:@!$&'()*+,;=")
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, encoded_path, parts.query, parts.fragment))
 
-def find_excel_url():
+def find_all_excel_urls():
+    urls = []
     for page_url in URLS:
         try:
             req = urllib.request.Request(page_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -27,86 +30,122 @@ def find_excel_url():
                 text = a.get_text(" ", strip=True).lower()
                 if re.search(r"\.(xlsx?|csv)$", href, re.I) and ("raspis" in href.lower() or "распис" in text or "занят" in text):
                     raw_url = href if href.startswith("http") else "https://sibgeomet.ru" + href
-                    return encode_url(raw_url)
+                    enc = encode_url(raw_url)
+                    if enc not in urls:
+                        urls.append(enc)
         except Exception as e:
             print("Ошибка чтения страницы:", page_url, e)
-    return None
+    return urls
 
-def run():
-    file_url = find_excel_url()
-    if not file_url:
-        print("Файл расписания не найден на сайте колледжа")
-        return
+def is_target_group(val):
+    clean = re.sub(r"[\s\-_]", "", str(val).upper())
+    return "ТТ25" in clean or "TT25" in clean
 
-    print("Скачиваю файл:", file_url)
-    req = urllib.request.Request(file_url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp, open("temp.xlsx", "wb") as out:
-        out.write(resp.read())
-
-    df = pd.read_excel("temp.xlsx", header=None)
+def parse_excel_file(file_url):
+    ext = ".xls" if file_url.lower().endswith(".xls") else ".xlsx"
+    temp_file = "temp" + ext
+    try:
+        req = urllib.request.Request(file_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp, open(temp_file, "wb") as out:
+            out.write(resp.read())
+        df = pd.read_excel(temp_file, header=None)
+    except Exception as e:
+        print("Ошибка файла:", file_url, e)
+        return {}
 
     group_col = None
     for r in range(min(20, len(df))):
         for c in range(len(df.columns)):
-            if TARGET_GROUP in str(df.iat[r, c]):
+            if is_target_group(df.iat[r, c]):
                 group_col = c
                 break
         if group_col is not None:
             break
 
     if group_col is None:
-        print("Столбец группы ТТ-25 не найден")
-        return
+        return {}
 
-    day_map = {
-        "ПОНЕДЕЛЬНИК": "1", "ВТОРНИК": "2", "СРЕДА": "3",
-        "ЧЕТВЕРГ": "4", "ПЯТНИЦА": "5", "СУББОТА": "6"
-    }
+    # Ищем колонку "Ауд." справа от названия группы ТТ-25
+    room_col = group_col + 1
+    for c in range(group_col + 1, min(group_col + 4, len(df.columns))):
+        header_txt = " ".join(str(df.iat[r, c]) for r in range(min(15, len(df))) if pd.notna(df.iat[r, c])).lower()
+        if "ауд" in header_txt:
+            room_col = c
+            break
+
     valid_pairs = ("1", "2", "3", "4", "5", "6")
-    room_offsets = (3, 2, 1)
-
-    result = {}
-    cur_day = None
+    parsed_days = {}
+    cur_key = None
 
     for r in range(len(df)):
-        row_str = " ".join(str(x) for x in df.iloc[r].tolist() if pd.notna(x)).upper()
-        for d_name, d_num in day_map.items():
-            if d_name in row_str:
-                cur_day = d_num
-                result.setdefault(cur_day, [])
+        # Проверяем левую колонку на наличие даты вида 18.12.2026
+        left_cell = str(df.iat[r, 0]) if pd.notna(df.iat[r, 0]) else ""
+        m = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", left_cell)
+        if m:
+            dt = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            cur_key = dt.isoformat()
+            label = f"{DAYS_SHORT[dt.weekday()]} {dt.strftime('%d.%m')}"
+            parsed_days[cur_key] = {"date": cur_key, "dow": dt.isoweekday(), "label": label, "lessons": []}
 
-        if not cur_day:
+        if not cur_key:
             continue
 
-        pair_val = str(df.iat[r, 1]).strip().replace(".0", "") if len(df.columns) > 1 else ""
+        pair_val = str(df.iat[r, 1]).strip().replace(".0", "") if len(df.columns) > 1 and pd.notna(df.iat[r, 1]) else ""
         if pair_val in valid_pairs:
             subj = str(df.iat[r, group_col]).strip() if pd.notna(df.iat[r, group_col]) else ""
-            if not subj or subj.lower() == "окно":
+            if not subj or subj.lower() in ("окно", "nan"):
                 continue
 
             room = "—"
-            for offset in room_offsets:
-                if group_col + offset < len(df.columns):
-                    r_val = str(df.iat[r, group_col + offset]).strip()
-                    if r_val and r_val.lower() != "nan":
-                        room = r_val.replace(".0", "")
-                        break
+            if room_col < len(df.columns) and pd.notna(df.iat[r, room_col]):
+                r_val = str(df.iat[r, room_col]).strip().replace(".0", "")
+                if r_val and r_val.lower() != "nan":
+                    room = r_val
 
             teacher = ""
             if r + 1 < len(df) and pd.notna(df.iat[r + 1, group_col]):
-                teacher = str(df.iat[r + 1, group_col]).strip().replace("\n", " / ")
+                t_val = str(df.iat[r + 1, group_col]).strip()
+                if t_val and t_val.lower() != "nan":
+                    teacher = t_val.replace("\n", " / ")
 
-            result[cur_day].append({
+            parsed_days[cur_key]["lessons"].append({
                 "n": int(pair_val),
                 "s": subj.replace("\n", " "),
                 "r": room,
                 "t": teacher
             })
 
-    if result:
+    return {k: v for k, v in parsed_days.items() if len(v["lessons"]) > 0}
+
+def run():
+    merged = {}
+    if os.path.exists("schedule.json"):
+        try:
+            with open("schedule.json", "r", encoding="utf-8") as f:
+                old_data = json.load(f)
+                for item in old_data.get("schedule", []):
+                    merged[item["date"]] = item
+        except Exception:
+            pass
+
+    urls = find_all_excel_urls()
+    if not urls:
+        print("Файлы расписания не найдены")
+        return
+
+    for url in reversed(urls[:5]):
+        print("Читаю файл:", url)
+        days_data = parse_excel_file(url)
+        for k, v in days_data.items():
+            merged[k] = v
+
+    today_iso = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).date().isoformat()
+    final_list = [v for k, v in sorted(merged.items()) if k >= today_iso]
+
+    if final_list:
         with open("schedule.json", "w", encoding="utf-8") as f:
-            json.dump({"fileUrl": file_url, "days": result}, f, ensure_ascii=False, indent=2)
-        print("Расписание успешно обновлено!")
+            json.dump({"schedule": final_list}, f, ensure_ascii=False, indent=2)
+        print("Готово! Загружено дней:", len(final_list))
 
 if __name__ == "__main__":
     run()
